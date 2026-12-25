@@ -7,7 +7,7 @@
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
 html, body { height: 100%; overflow: hidden; background: #f8fafc; color: #1e293b; }
-.app { height: 100dvh; max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; padding: 8px; gap: 6px; }
+.app { height: 100dvh; max-width: 1020px; margin: 0 auto; display: flex; flex-direction: column; padding: 8px; gap: 6px; }
 .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 9px 11px; box-shadow: 0 1px 2px rgba(0,0,0,0.03); }
 .header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; }
 .header h1 { font-size: 14px; font-weight: 700; color: #0f172a; }
@@ -24,7 +24,7 @@ input[type="text"], input[type="password"], input[type="number"] {
 .hidden { display: none !important; }
 #loginView { margin: auto; width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 10px; }
 .grid-inputs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
-@media(min-width: 640px) { .grid-inputs { grid-template-columns: repeat(5, 1fr); } }
+@media(min-width: 640px) { .grid-inputs { grid-template-columns: repeat(6, 1fr); } }
 .field { display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: #475569; }
 .sub-hint { font-size: 10px; color: #64748b; }
 .badge { display: inline-block; padding: 1px 5px; border-radius: 4px; font-size: 10px; font-weight: 700; }
@@ -97,6 +97,11 @@ th { background: #f8fafc; position: sticky; top: 0; color: #475569; }
         <span class="sub-hint" id="h_binek">0 Binek (÷50)</span>
       </div>
       <div class="field">
+        <label>Var Olan Binek <span class="badge badge-on">+Binek</span></label>
+        <input type="number" id="in_varBinek" min="0" oninput="calcMyScore()">
+        <span class="sub-hint" id="h_totBinek">Toplam: 0 Binek</span>
+      </div>
+      <div class="field">
         <label>Teknoloji İksiri <span class="badge badge-off">Stok</span></label>
         <input type="number" id="in_iksir" min="0" oninput="calcMyScore()">
         <span class="sub-hint">Sadece stok takibi</span>
@@ -126,20 +131,21 @@ th { background: #f8fafc; position: sticky; top: 0; color: #475569; }
         </div>
         <div class="chk-box">
           <input type="checkbox" id="a_binek" onchange="renderAdmin()">
-          <div style="flex:1;"><div>Binek Puan (÷50)</div><input type="number" id="p_binek" style="padding:3px 5px; font-size:11px;"></div>
+          <div style="flex:1;"><div>Binek (Anht÷50 + Var)</div><input type="number" id="p_binek" style="padding:3px 5px; font-size:11px;"></div>
         </div>
         <div class="chk-box">
           <div style="flex:1;"><div>Oto-Sil (Saat)</div><input type="number" id="ttl_saat" style="padding:3px 5px; font-size:11px;"></div>
         </div>
       </div>
       <div style="display:flex; gap:6px; justify-content:space-between; align-items:center;">
-        <div class="elixir-banner" id="elixirTotalBox">🧪 KLAN TOPLAM TEKNOLOJİ İKSİRİ: 0</div>
+        <div class="elixir-banner" id="elixirTotalBox">🧪 KLAN TOPLAM İKSİR: 0</div>
         <div style="display:flex; gap:6px;">
           <button class="btn-primary" onclick="saveAdminCfg()">Ayarları Uygula</button>
           <button class="btn-red" onclick="resetStocks()">Stokları Sıfırla</button>
         </div>
       </div>
     </div>
+
     <div class="breakdown-bar" id="clanBreakdown"></div>
 
     <div class="table-wrap">
@@ -151,7 +157,7 @@ th { background: #f8fafc; position: sticky; top: 0; color: #475569; }
             <th>Çekiç</th>
             <th>Yetenek (Blt.)</th>
             <th>Pet & Yumurta</th>
-            <th>Binek (Anht.)</th>
+            <th>Binek (Anht.+Var)</th>
             <th>İksir</th>
             <th>İşlem</th>
           </tr>
@@ -159,12 +165,11 @@ th { background: #f8fafc; position: sticky; top: 0; color: #475569; }
         <tbody id="userTable"></tbody>
       </table>
     </div>
-
   </div>
 </div>
 
 <script>
-const API_URL = "https://script.google.com/macros/s/AKfycbxJVa3iq7ctq25X-amgPWinDIN1irH8nl5H864qg7RK-xCEOksfiBRTGuHprQ662DST/exec";
+const API_URL = "https://script.google.com/macros/s/AKfycbyIstqQCQMIDHxJaBW8kES_eKu4CyKc5TK25Kr1SMmG_J2NxmI3mjWQWl8AsiCbpMXUoA/exec";
 let state = { user: null, pin: "", cfg: {}, allUsers: [] };
 
 async function api(payload) {
@@ -185,7 +190,10 @@ async function auth(action) {
   const r = await api({ action, nick, pin });
   msg.textContent = r.msg || "";
   if (r.ok && action === "login") {
-    state.user = r.user; state.pin = pin; state.cfg = r.config; state.allUsers = r.allUsers || [];
+    state.user = r.user;
+    state.pin = pin;
+    state.cfg = r.config;
+    state.allUsers = r.allUsers ? r.allUsers : [];
     initApp();
   }
 }
@@ -199,7 +207,7 @@ function initApp() {
   document.getElementById("welcomeTxt").textContent = "Üye: " + state.user.nick;
   document.getElementById("ttlInfo").textContent = "Oto-silme: " + state.cfg.ttl_saat + " saat";
 
-  ["cekic", "yetenek", "pet", "binek", "iksir"].forEach(k => {
+  ["cekic", "yetenek", "pet", "binek", "varBinek", "iksir"].forEach(k => {
     document.getElementById("in_" + k).value = state.user[k] || 0;
   });
 
@@ -207,6 +215,7 @@ function initApp() {
   calcMyScore();
   if (state.user.rol === "admin") loadAdminInputs();
 }
+
 function updateBadges() {
   [["yetenek", "p_yetenek"], ["pet", "p_pet"], ["binek", "p_binek"]].forEach(([k, pk]) => {
     const el = document.getElementById("b_" + k);
@@ -225,25 +234,28 @@ function calcMyScore() {
   const yTick = Number(document.getElementById("in_yetenek").value) || 0;
   const p = Number(document.getElementById("in_pet").value) || 0;
   const bKey = Number(document.getElementById("in_binek").value) || 0;
+  const vBin = Number(document.getElementById("in_varBinek").value) || 0;
 
   const yCount = Math.floor(yTick / 40);
-  const bCount = Math.floor(bKey / 50);
+  const bFromKey = Math.floor(bKey / 50);
+  const totBinek = bFromKey + vBin;
 
   document.getElementById("h_cekic").textContent = "Tahmini: " + (c * 3) + "p";
   document.getElementById("h_yetenek").textContent = yCount + " Yetenek (" + yTick + "÷40)";
-  document.getElementById("h_binek").textContent = bCount + " Binek (" + bKey + "÷50)";
+  document.getElementById("h_binek").textContent = bFromKey + " Binek (" + bKey + "÷50)";
+  document.getElementById("h_totBinek").textContent = "Toplam: " + totBinek + " Binek";
 
   const scC = state.cfg.a_cekic == 1 ? (c * 3) : 0;
   const scY = state.cfg.a_yetenek == 1 ? (yCount * state.cfg.p_yetenek) : 0;
   const scP = state.cfg.a_pet == 1 ? (p * state.cfg.p_pet) : 0;
-  const scB = state.cfg.a_binek == 1 ? (bCount * state.cfg.p_binek) : 0;
+  const scB = state.cfg.a_binek == 1 ? (totBinek * state.cfg.p_binek) : 0;
   const total = scC + scY + scP + scB;
 
   document.getElementById("myBreakdown").innerHTML =
     "<span>Çekiç: <strong>" + scC.toLocaleString("tr-TR") + "p</strong></span>" +
     "<span>Yetenek: <strong>" + scY.toLocaleString("tr-TR") + "p</strong></span>" +
     "<span>Pet & Yumurta: <strong>" + scP.toLocaleString("tr-TR") + "p</strong></span>" +
-    "<span>Binek: <strong>" + scB.toLocaleString("tr-TR") + "p</strong></span>" +
+    "<span>Binek (" + totBinek + "): <strong>" + scB.toLocaleString("tr-TR") + "p</strong></span>" +
     "<span class='total-pill'>Toplam: " + total.toLocaleString("tr-TR") + "p</span>";
 }
 
@@ -253,6 +265,7 @@ async function saveMyStock() {
   const payload = {
     action: "saveStock", nick: state.user.nick, pin: state.pin,
     binek: document.getElementById("in_binek").value,
+    varBinek: document.getElementById("in_varBinek").value,
     pet: document.getElementById("in_pet").value,
     yetenek: document.getElementById("in_yetenek").value,
     cekic: document.getElementById("in_cekic").value,
@@ -270,11 +283,12 @@ function loadAdminInputs() {
 }
 
 function calcUserParts(u, cfg) {
+  const totBinek = Math.floor(u.binek / 50) + (u.varBinek || 0);
   const scC = cfg.a_cekic ? (u.cekic * 3) : 0;
   const scY = cfg.a_yetenek ? (Math.floor(u.yetenek / 40) * cfg.p_yetenek) : 0;
   const scP = cfg.a_pet ? (u.pet * cfg.p_pet) : 0;
-  const scB = cfg.a_binek ? (Math.floor(u.binek / 50) * cfg.p_binek) : 0;
-  return { scC, scY, scP, scB, total: scC + scY + scP + scB };
+  const scB = cfg.a_binek ? (totBinek * cfg.p_binek) : 0;
+  return { scC, scY, scP, scB, totBinek, total: scC + scY + scP + scB };
 }
 function renderAdmin() {
   const liveCfg = {
@@ -299,7 +313,7 @@ function renderAdmin() {
   sorted.forEach(u => {
     const pts = calcUserParts(u, liveCfg);
     const yCnt = Math.floor(u.yetenek / 40);
-    const bCnt = Math.floor(u.binek / 50);
+    const vBin = u.varBinek || 0;
     if (u.durum === "aktif") {
       sumC += pts.scC; sumY += pts.scY; sumP += pts.scP; sumB += pts.scB;
       totScore += pts.total; tI += u.iksir;
@@ -312,7 +326,7 @@ function renderAdmin() {
       u.cekic + " (" + (u.cekic * 3) + "p)",
       yCnt + " (" + u.yetenek + ")",
       u.pet,
-      bCnt + " (" + u.binek + ")",
+      pts.totBinek + " (" + u.binek + "a+" + vBin + "v)",
       u.iksir
     ];
 
@@ -326,8 +340,8 @@ function renderAdmin() {
     });
 
     const tdAction = document.createElement("td");
-    const isFounder = state.allUsers.length > 0 && u.nick === state.allUsers[0].nick;
-    if (isFounder) {
+    const founderNick = state.allUsers.length > 0 ? state.allUsers.at(0).nick : "";
+    if (u.nick === founderNick) {
       tdAction.textContent = "👑 Kurucu";
       tdAction.style.color = "#b45309";
       tdAction.style.fontWeight = "700";
@@ -431,4 +445,3 @@ setInterval(() => {
 </script>
 </body>
 </html>
-
