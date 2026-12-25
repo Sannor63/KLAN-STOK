@@ -155,7 +155,7 @@ th { background: #f8fafc; position: sticky; top: 0; color: #475569; }
 </div>
 
 <script>
-const API_URL = "https://script.google.com/macros/s/AKfycbxJVa3iq7ctq25X-amgPWinDIN1irH8nl5H864qg7RK-xCEOksfiBRTGuHprQ662DST/exec";
+const API_URL = "https://google.com";
 let state = { user: null, pin: "", cfg: {}, allUsers: [] };
 
 async function api(payload) {
@@ -305,7 +305,12 @@ function renderAdmin() {
     });
 
     const tdAction = document.createElement("td");
-    if (u.durum === "bekliyor") {
+    const isFounder = state.allUsers.length > 0 && u.nick === state.allUsers[0].nick;
+    if (isFounder) {
+      tdAction.textContent = "👑 Kurucu";
+      tdAction.style.color = "#b45309";
+      tdAction.style.fontWeight = "700";
+    } else if (u.durum === "bekliyor") {
       tdAction.appendChild(makeBtn("Onayla", "btn-green", () => mUser(u.nick, "approve")));
       tdAction.appendChild(document.createTextNode(" "));
       tdAction.appendChild(makeBtn("Red", "btn-red", () => mUser(u.nick, "kick")));
