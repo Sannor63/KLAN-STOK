@@ -7,11 +7,11 @@
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
 html, body { height: 100%; overflow: hidden; background: #f8fafc; color: #1e293b; }
-.app { height: 100dvh; max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; padding: 10px; gap: 8px; }
-.card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; box-shadow: 0 1px 2px rgba(0,0,0,0.03); }
-.header { display: flex; justify-content: space-between; align-items: center; }
-.header h1 { font-size: 15px; font-weight: 700; color: #0f172a; }
-.tabs { display: flex; gap: 6px; }
+.app { height: 100dvh; max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; padding: 8px; gap: 6px; }
+.card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 9px 11px; box-shadow: 0 1px 2px rgba(0,0,0,0.03); }
+.header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; }
+.header h1 { font-size: 14px; font-weight: 700; color: #0f172a; }
+.tabs { display: flex; gap: 5px; }
 button { cursor: pointer; border: none; border-radius: 6px; padding: 6px 10px; font-size: 12px; font-weight: 600; transition: 0.15s; }
 .btn-primary { background: #0f172a; color: #fff; }
 .btn-green { background: #16a34a; color: #fff; }
@@ -19,23 +19,26 @@ button { cursor: pointer; border: none; border-radius: 6px; padding: 6px 10px; f
 .btn-ghost { background: #f1f5f9; color: #334155; }
 .btn-ghost.active { background: #0f172a; color: #fff; }
 input[type="text"], input[type="password"], input[type="number"] {
-  width: 100%; padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; background: #fff;
+  width: 100%; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; background: #fff;
 }
 .hidden { display: none !important; }
 #loginView { margin: auto; width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 10px; }
-.grid-inputs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.grid-inputs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
 @media(min-width: 640px) { .grid-inputs { grid-template-columns: repeat(5, 1fr); } }
-.field { display: flex; flex-direction: column; gap: 3px; font-size: 11px; color: #475569; }
-.badge { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: 700; }
+.field { display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: #475569; }
+.sub-hint { font-size: 10px; color: #64748b; }
+.badge { display: inline-block; padding: 1px 5px; border-radius: 4px; font-size: 10px; font-weight: 700; }
 .badge-on { background: #dcfce7; color: #15803d; }
 .badge-off { background: #f1f5f9; color: #64748b; }
-.score-bar { display: flex; justify-content: space-between; align-items: center; background: #f1f5f9; padding: 8px 10px; border-radius: 8px; font-size: 13px; }
-#adminView { flex: 1; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.breakdown-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; background: #f1f5f9; padding: 7px 10px; border-radius: 8px; font-size: 11px; color: #334155; }
+.breakdown-bar strong { color: #0f172a; }
+.total-pill { background: #dcfce7; color: #15803d; padding: 3px 8px; border-radius: 6px; font-weight: 800; font-size: 12px; }
+#adminView { flex: 1; display: flex; flex-direction: column; gap: 6px; min-height: 0; }
 .admin-cfg { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; font-size: 11px; }
 @media(min-width: 640px) { .admin-cfg { grid-template-columns: repeat(5, 1fr); } }
 .chk-box { display: flex; align-items: center; gap: 4px; background: #f8fafc; padding: 4px 6px; border-radius: 6px; border: 1px solid #e2e8f0; }
 .chk-box input[type="checkbox"] { accent-color: #16a34a; width: 15px; height: 15px; }
-.summary-strip { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 11px; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 6px 10px; border-radius: 8px; color: #166534; font-weight: 600; }
+.elixir-banner { display: flex; justify-content: space-between; align-items: center; background: #eff6ff; border: 1.5px solid #60a5fa; color: #1e40af; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 800; }
 .table-wrap { flex: 1; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; }
 table { width: 100%; border-collapse: collapse; font-size: 11px; text-align: left; }
 th, td { padding: 5px 6px; border-bottom: 1px solid #f1f5f9; white-space: nowrap; }
@@ -66,7 +69,7 @@ th { background: #f8fafc; position: sticky; top: 0; color: #475569; }
     <div id="loginMsg" class="msg"></div>
   </div>
 
-  <div id="stockView" class="card hidden" style="display:flex; flex-direction:column; gap:10px;">
+  <div id="stockView" class="card hidden" style="display:flex; flex-direction:column; gap:8px;">
     <div style="display:flex; justify-content:space-between; align-items:center;">
       <span style="font-size:12px; font-weight:600;" id="welcomeTxt"></span>
       <span style="font-size:11px; color:#64748b;" id="ttlInfo"></span>
@@ -74,66 +77,69 @@ th { background: #f8fafc; position: sticky; top: 0; color: #475569; }
 
     <div class="grid-inputs">
       <div class="field">
-        <label>Binek <span id="b_binek" class="badge"></span></label>
-        <input type="number" id="in_binek" min="0" oninput="calcMyScore()">
-      </div>
-      <div class="field">
-        <label>Pet/Yumurta <span id="b_pet" class="badge"></span></label>
-        <input type="number" id="in_pet" min="0" oninput="calcMyScore()">
-      </div>
-      <div class="field">
-        <label>Yetenek <span id="b_yetenek" class="badge"></span></label>
-        <input type="number" id="in_yetenek" min="0" oninput="calcMyScore()">
-      </div>
-      <div class="field">
         <label>Çekiç (Ort. ×3p) <span id="b_cekic" class="badge"></span></label>
         <input type="number" id="in_cekic" min="0" oninput="calcMyScore()">
+        <span class="sub-hint" id="h_cekic">Tahmini: 0p</span>
+      </div>
+      <div class="field">
+        <label>Yetenek Bileti <span id="b_yetenek" class="badge"></span></label>
+        <input type="number" id="in_yetenek" min="0" oninput="calcMyScore()">
+        <span class="sub-hint" id="h_yetenek">0 Yetenek (÷40)</span>
+      </div>
+      <div class="field">
+        <label>Pet ve Yumurta <span id="b_pet" class="badge"></span></label>
+        <input type="number" id="in_pet" min="0" oninput="calcMyScore()">
+        <span class="sub-hint">Doğrudan adet</span>
+      </div>
+      <div class="field">
+        <label>Binek Anahtarı <span id="b_binek" class="badge"></span></label>
+        <input type="number" id="in_binek" min="0" oninput="calcMyScore()">
+        <span class="sub-hint" id="h_binek">0 Binek (÷50)</span>
       </div>
       <div class="field">
         <label>Teknoloji İksiri <span class="badge badge-off">Stok</span></label>
         <input type="number" id="in_iksir" min="0" oninput="calcMyScore()">
+        <span class="sub-hint">Sadece stok takibi</span>
       </div>
-    </div>
-
-    <div class="score-bar">
-      <span>Bugünkü Aktif Puanın: <strong id="myScore" style="color:#16a34a;">0</strong></span>
-      <span style="font-size:11px; color:#64748b;" id="myHammerEst">Çekiç Tahmini: 0p</span>
     </div>
 
     <button class="btn-green" onclick="saveMyStock()">Stokları Kaydet</button>
     <div id="stockMsg" class="msg"></div>
+
+    <div class="breakdown-bar" id="myBreakdown"></div>
   </div>
 
   <div id="adminView" class="hidden">
     <div class="card" style="display:flex; flex-direction:column; gap:6px;">
       <div class="admin-cfg">
         <div class="chk-box">
-          <input type="checkbox" id="a_binek" onchange="renderAdmin()">
-          <div style="flex:1;"><div>Binek Puan</div><input type="number" id="p_binek" style="padding:3px 5px; font-size:11px;"></div>
-        </div>
-        <div class="chk-box">
-          <input type="checkbox" id="a_pet" onchange="renderAdmin()">
-          <div style="flex:1;"><div>Pet Puan</div><input type="number" id="p_pet" style="padding:3px 5px; font-size:11px;"></div>
+          <input type="checkbox" id="a_cekic" onchange="renderAdmin()">
+          <div style="flex:1;"><div>Çekiç (×3p)</div><div style="font-size:10px; color:#64748b;">Tahmini Katkı</div></div>
         </div>
         <div class="chk-box">
           <input type="checkbox" id="a_yetenek" onchange="renderAdmin()">
-          <div style="flex:1;"><div>Yetenek Puan</div><input type="number" id="p_yetenek" style="padding:3px 5px; font-size:11px;"></div>
+          <div style="flex:1;"><div>Yetenek Puan (÷40)</div><input type="number" id="p_yetenek" style="padding:3px 5px; font-size:11px;"></div>
         </div>
         <div class="chk-box">
-          <input type="checkbox" id="a_cekic" onchange="renderAdmin()">
-          <div style="flex:1;"><div>Çekiç (×3p)</div><div style="font-size:10px; color:#64748b;">Tahmini Katkı</div></div>
+          <input type="checkbox" id="a_pet" onchange="renderAdmin()">
+          <div style="flex:1;"><div>Pet & Yumurta</div><input type="number" id="p_pet" style="padding:3px 5px; font-size:11px;"></div>
+        </div>
+        <div class="chk-box">
+          <input type="checkbox" id="a_binek" onchange="renderAdmin()">
+          <div style="flex:1;"><div>Binek Puan (÷50)</div><input type="number" id="p_binek" style="padding:3px 5px; font-size:11px;"></div>
         </div>
         <div class="chk-box">
           <div style="flex:1;"><div>Oto-Sil (Saat)</div><input type="number" id="ttl_saat" style="padding:3px 5px; font-size:11px;"></div>
         </div>
       </div>
-      <div style="display:flex; gap:6px; justify-content:flex-end;">
-        <button class="btn-primary" onclick="saveAdminCfg()">Ayarları Uygula</button>
-        <button class="btn-red" onclick="resetStocks()">Tüm Stokları Sıfırla</button>
+      <div style="display:flex; gap:6px; justify-content:space-between; align-items:center;">
+        <div class="elixir-banner" id="elixirTotalBox">🧪 KLAN TOPLAM TEKNOLOJİ İKSİRİ: 0</div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn-primary" onclick="saveAdminCfg()">Ayarları Uygula</button>
+          <button class="btn-red" onclick="resetStocks()">Stokları Sıfırla</button>
+        </div>
       </div>
     </div>
-
-    <div class="summary-strip" id="clanSummary"></div>
 
     <div class="table-wrap">
       <table>
@@ -141,10 +147,10 @@ th { background: #f8fafc; position: sticky; top: 0; color: #475569; }
           <tr>
             <th>Üye</th>
             <th>Puan</th>
-            <th>Binek</th>
-            <th>Pet</th>
-            <th>Yetenek</th>
             <th>Çekiç</th>
+            <th>Yetenek (Blt.)</th>
+            <th>Pet & Yumurta</th>
+            <th>Binek (Anht.)</th>
             <th>İksir</th>
             <th>İşlem</th>
           </tr>
@@ -152,11 +158,13 @@ th { background: #f8fafc; position: sticky; top: 0; color: #475569; }
         <tbody id="userTable"></tbody>
       </table>
     </div>
+
+    <div class="breakdown-bar" id="clanBreakdown"></div>
   </div>
 </div>
 
 <script>
-const API_URL = "https://script.google.com/macros/s/AKfycbxJVa3iq7ctq25X-amgPWinDIN1irH8nl5H864qg7RK-xCEOksfiBRTGuHprQ662DST/exec";
+const API_URL = "https://script.google.com/macros/library/d/1Q_YzcrLSho8xixb9fwLCu3B6l0_isij_YBPsJPpNKp5y6qfjRPGoXdph/3";
 let state = { user: null, pin: "", cfg: {}, allUsers: [] };
 
 async function api(payload) {
@@ -191,7 +199,7 @@ function initApp() {
   document.getElementById("welcomeTxt").textContent = "Üye: " + state.user.nick;
   document.getElementById("ttlInfo").textContent = "Oto-silme: " + state.cfg.ttl_saat + " saat";
 
-  ["binek", "pet", "yetenek", "cekic", "iksir"].forEach(k => {
+  ["cekic", "yetenek", "pet", "binek", "iksir"].forEach(k => {
     document.getElementById("in_" + k).value = state.user[k] || 0;
   });
 
@@ -199,9 +207,8 @@ function initApp() {
   calcMyScore();
   if (state.user.rol === "admin") loadAdminInputs();
 }
-
 function updateBadges() {
-  [["binek", "p_binek"], ["pet", "p_pet"], ["yetenek", "p_yetenek"]].forEach(([k, pk]) => {
+  [["yetenek", "p_yetenek"], ["pet", "p_pet"], ["binek", "p_binek"]].forEach(([k, pk]) => {
     const el = document.getElementById("b_" + k);
     const on = state.cfg["a_" + k] == 1;
     el.textContent = on ? ("+" + state.cfg[pk] + "p") : "Pasif";
@@ -214,19 +221,30 @@ function updateBadges() {
 }
 
 function calcMyScore() {
-  const b = Number(document.getElementById("in_binek").value) || 0;
-  const p = Number(document.getElementById("in_pet").value) || 0;
-  const y = Number(document.getElementById("in_yetenek").value) || 0;
   const c = Number(document.getElementById("in_cekic").value) || 0;
-  const cEst = c * 3;
-  let total = 0;
-  if (state.cfg.a_binek == 1) total += b * state.cfg.p_binek;
-  if (state.cfg.a_pet == 1) total += p * state.cfg.p_pet;
-  if (state.cfg.a_yetenek == 1) total += y * state.cfg.p_yetenek;
-  if (state.cfg.a_cekic == 1) total += cEst;
+  const yTick = Number(document.getElementById("in_yetenek").value) || 0;
+  const p = Number(document.getElementById("in_pet").value) || 0;
+  const bKey = Number(document.getElementById("in_binek").value) || 0;
 
-  document.getElementById("myScore").textContent = total.toLocaleString("tr-TR");
-  document.getElementById("myHammerEst").textContent = "Çekiç Tahmini: " + cEst.toLocaleString("tr-TR") + "p";
+  const yCount = Math.floor(yTick / 40);
+  const bCount = Math.floor(bKey / 50);
+
+  document.getElementById("h_cekic").textContent = "Tahmini: " + (c * 3) + "p";
+  document.getElementById("h_yetenek").textContent = yCount + " Yetenek (" + yTick + "÷40)";
+  document.getElementById("h_binek").textContent = bCount + " Binek (" + bKey + "÷50)";
+
+  const scC = state.cfg.a_cekic == 1 ? (c * 3) : 0;
+  const scY = state.cfg.a_yetenek == 1 ? (yCount * state.cfg.p_yetenek) : 0;
+  const scP = state.cfg.a_pet == 1 ? (p * state.cfg.p_pet) : 0;
+  const scB = state.cfg.a_binek == 1 ? (bCount * state.cfg.p_binek) : 0;
+  const total = scC + scY + scP + scB;
+
+  document.getElementById("myBreakdown").innerHTML =
+    "<span>Çekiç: <strong>" + scC.toLocaleString("tr-TR") + "p</strong></span>" +
+    "<span>Yetenek: <strong>" + scY.toLocaleString("tr-TR") + "p</strong></span>" +
+    "<span>Pet & Yumurta: <strong>" + scP.toLocaleString("tr-TR") + "p</strong></span>" +
+    "<span>Binek: <strong>" + scB.toLocaleString("tr-TR") + "p</strong></span>" +
+    "<span class='total-pill'>Toplam: " + total.toLocaleString("tr-TR") + "p</span>";
 }
 
 async function saveMyStock() {
@@ -246,54 +264,55 @@ async function saveMyStock() {
 }
 
 function loadAdminInputs() {
-  ["p_binek", "p_pet", "p_yetenek", "ttl_saat"].forEach(k => document.getElementById(k).value = state.cfg[k]);
-  ["a_binek", "a_pet", "a_yetenek", "a_cekic"].forEach(k => document.getElementById(k).checked = state.cfg[k] == 1);
+  ["p_yetenek", "p_pet", "p_binek", "ttl_saat"].forEach(k => document.getElementById(k).value = state.cfg[k]);
+  ["a_cekic", "a_yetenek", "a_pet", "a_binek"].forEach(k => document.getElementById(k).checked = state.cfg[k] == 1);
   renderAdmin();
 }
 
-function calcUserScore(u, cfg) {
-  let s = 0;
-  if (cfg.a_binek) s += u.binek * cfg.p_binek;
-  if (cfg.a_pet) s += u.pet * cfg.p_pet;
-  if (cfg.a_yetenek) s += u.yetenek * cfg.p_yetenek;
-  if (cfg.a_cekic) s += u.cekic * 3;
-  return s;
+function calcUserParts(u, cfg) {
+  const scC = cfg.a_cekic ? (u.cekic * 3) : 0;
+  const scY = cfg.a_yetenek ? (Math.floor(u.yetenek / 40) * cfg.p_yetenek) : 0;
+  const scP = cfg.a_pet ? (u.pet * cfg.p_pet) : 0;
+  const scB = cfg.a_binek ? (Math.floor(u.binek / 50) * cfg.p_binek) : 0;
+  return { scC, scY, scP, scB, total: scC + scY + scP + scB };
 }
-
 function renderAdmin() {
   const liveCfg = {
-    p_binek: Number(document.getElementById("p_binek").value) || 0,
-    p_pet: Number(document.getElementById("p_pet").value) || 0,
     p_yetenek: Number(document.getElementById("p_yetenek").value) || 0,
-    a_binek: document.getElementById("a_binek").checked ? 1 : 0,
-    a_pet: document.getElementById("a_pet").checked ? 1 : 0,
+    p_pet: Number(document.getElementById("p_pet").value) || 0,
+    p_binek: Number(document.getElementById("p_binek").value) || 0,
+    a_cekic: document.getElementById("a_cekic").checked ? 1 : 0,
     a_yetenek: document.getElementById("a_yetenek").checked ? 1 : 0,
-    a_cekic: document.getElementById("a_cekic").checked ? 1 : 0
+    a_pet: document.getElementById("a_pet").checked ? 1 : 0,
+    a_binek: document.getElementById("a_binek").checked ? 1 : 0
   };
 
-  let totScore = 0, tB = 0, tP = 0, tY = 0, tC = 0, tI = 0;
+  let sumC = 0, sumY = 0, sumP = 0, sumB = 0, totScore = 0, tI = 0;
   const sorted = [...state.allUsers].sort((a, b) => {
     if (a.durum !== b.durum) return a.durum === "bekliyor" ? -1 : 1;
-    return calcUserScore(b, liveCfg) - calcUserScore(a, liveCfg);
+    return calcUserParts(b, liveCfg).total - calcUserParts(a, liveCfg).total;
   });
 
   const tbody = document.getElementById("userTable");
   tbody.innerHTML = "";
 
   sorted.forEach(u => {
-    const sc = calcUserScore(u, liveCfg);
+    const pts = calcUserParts(u, liveCfg);
+    const yCnt = Math.floor(u.yetenek / 40);
+    const bCnt = Math.floor(u.binek / 50);
     if (u.durum === "aktif") {
-      totScore += sc; tB += u.binek; tP += u.pet; tY += u.yetenek; tC += u.cekic; tI += u.iksir;
+      sumC += pts.scC; sumY += pts.scY; sumP += pts.scP; sumB += pts.scB;
+      totScore += pts.total; tI += u.iksir;
     }
 
     const tr = document.createElement("tr");
     const cells = [
       u.nick + (u.rol === "admin" ? " ⭐" : ""),
-      sc.toLocaleString("tr-TR"),
-      u.binek,
-      u.pet,
-      u.yetenek,
+      pts.total.toLocaleString("tr-TR"),
       u.cekic + " (" + (u.cekic * 3) + "p)",
+      yCnt + " (" + u.yetenek + ")",
+      u.pet,
+      bCnt + " (" + u.binek + ")",
       u.iksir
     ];
 
@@ -302,6 +321,7 @@ function renderAdmin() {
       td.textContent = val;
       if (idx === 0) td.style.fontWeight = "700";
       if (idx === 1) { td.style.color = "#16a34a"; td.style.fontWeight = "700"; }
+      if (idx === 6) { td.style.color = "#1d4ed8"; td.style.fontWeight = "700"; }
       tr.appendChild(td);
     });
 
@@ -328,9 +348,13 @@ function renderAdmin() {
     tbody.appendChild(tr);
   });
 
-  document.getElementById("clanSummary").textContent =
-    "Klan Puanı: " + totScore.toLocaleString("tr-TR") +
-    "  |  Binek: " + tB + " | Pet: " + tP + " | Yetenek: " + tY + " | Çekiç: " + tC + " (~" + (tC * 3) + "p) | İksir: " + tI;
+  document.getElementById("elixirTotalBox").textContent = "🧪 KLAN TOPLAM İKSİR: " + tI.toLocaleString("tr-TR");
+  document.getElementById("clanBreakdown").innerHTML =
+    "<span>Çekiç: <strong>" + sumC.toLocaleString("tr-TR") + "p</strong></span>" +
+    "<span>Yetenek: <strong>" + sumY.toLocaleString("tr-TR") + "p</strong></span>" +
+    "<span>Pet & Yumurta: <strong>" + sumP.toLocaleString("tr-TR") + "p</strong></span>" +
+    "<span>Binek: <strong>" + sumB.toLocaleString("tr-TR") + "p</strong></span>" +
+    "<span class='total-pill'>Klan Toplam: " + totScore.toLocaleString("tr-TR") + "p</span>";
 }
 
 function makeBtn(label, cls, fn) {
@@ -378,8 +402,8 @@ function switchTab(t) {
 }
 
 function logout() { location.reload(); }
-  const BOS_GUN_UTC = 1; // Pazartesi (UTC 00:00 -> TR 03:00) boş gün olarak ayarlandı (Şu an 4. gün)
 
+const BOS_GUN_UTC = 1;
 setInterval(() => {
   const now = new Date();
   const utcDay = now.getUTCDay();
@@ -404,7 +428,7 @@ setInterval(() => {
     el.textContent = "⚔️ Savaş " + warDay + "/6 | Gün Sonu: " + h + ":" + m + ":" + s;
   }
 }, 1000);
-  
 </script>
 </body>
 </html>
+
