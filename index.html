@@ -47,6 +47,7 @@ th { background: #f8fafc; position: sticky; top: 0; color: #475569; }
 <div class="app">
   <div class="header card">
     <h1 id="topTitle">Klan Stok Sistemi</h1>
+    <div id="warTimer" style="font-size:11px; font-weight:700; color:#16a34a; background:#f0fdf4; border:1px solid #bbf7d0; padding:3px 8px; border-radius:6px;"></div>
     <div id="navTabs" class="tabs hidden">
       <button id="tabStock" class="btn-ghost active" onclick="switchTab('stock')">Stoğum</button>
       <button id="tabAdmin" class="btn-ghost hidden" onclick="switchTab('admin')">Yönetici</button>
@@ -377,6 +378,32 @@ function switchTab(t) {
 }
 
 function logout() { location.reload(); }
+  const BOS_GUN_UTC = 1; // Pazartesi (UTC 00:00 -> TR 03:00) boş gün olarak ayarlandı (Şu an 4. gün)
+
+setInterval(() => {
+  const now = new Date();
+  const utcDay = now.getUTCDay();
+  const nextMidnightUTC = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1, 0, 0, 0);
+  const diff = nextMidnightUTC - now.getTime();
+  const h = String(Math.floor(diff / 3600000)).padStart(2, "0");
+  const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
+  const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
+  const el = document.getElementById("warTimer");
+  if (!el) return;
+
+  if (utcDay === BOS_GUN_UTC) {
+    el.style.color = "#b45309";
+    el.style.background = "#fef3c7";
+    el.style.borderColor = "#fde68a";
+    el.textContent = "⏸ Boş Gün | Yeni Savaş: " + h + ":" + m + ":" + s;
+  } else {
+    const warDay = ((utcDay - BOS_GUN_UTC - 1 + 7) % 7) + 1;
+    el.style.color = "#16a34a";
+    el.style.background = "#f0fdf4";
+    el.style.borderColor = "#bbf7d0";
+    el.textContent = "⚔️ Savaş " + warDay + "/6 | Gün Sonu: " + h + ":" + m + ":" + s;
+  }
+}, 1000);
 </script>
 </body>
 </html>
