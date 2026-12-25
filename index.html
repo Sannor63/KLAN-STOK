@@ -181,22 +181,36 @@ async function api(payload) {
   }
 }
 
-async function auth(action) {
-  const nick = document.getElementById("lNick").value.trim();
-  const pin = document.getElementById("lPin").value.trim();
+async function auth(action, autoNick, autoPin) {
+  const nick = autoNick || document.getElementById("lNick").value.trim();
+  const pin = autoPin || document.getElementById("lPin").value.trim();
   const msg = document.getElementById("loginMsg");
   if (!nick || !pin) { msg.textContent = "Nick ve PIN girin."; return; }
-  msg.textContent = "İşleniyor...";
+  msg.textContent = "Bağlanıyor...";
   const r = await api({ action, nick, pin });
   msg.textContent = r.msg || "";
   if (r.ok && action === "login") {
+    localStorage.setItem("klan_auth", JSON.stringify({ nick, pin }));
     state.user = r.user;
     state.pin = pin;
     state.cfg = r.config;
     state.allUsers = r.allUsers ? r.allUsers : [];
     initApp();
+  } else if (autoNick) {
+    localStorage.removeItem("klan_auth");
   }
 }
+
+window.addEventListener("DOMContentLoaded", () => {
+  const saved = localStorage.getItem("klan_auth");
+  if (saved) {
+    const { nick, pin } = JSON.parse(saved);
+    document.getElementById("lNick").value = nick;
+    document.getElementById("lPin").value = pin;
+    auth("login", nick, pin);
+  }
+});
+
 
 function initApp() {
   document.getElementById("loginView").classList.add("hidden");
@@ -415,7 +429,11 @@ function switchTab(t) {
   document.getElementById("tabAdmin").classList.toggle("active", t === "admin");
 }
 
-function logout() { location.reload(); }
+function logout() {
+  localStorage.removeItem("klan_auth");
+  location.reload();
+}
+
 
 const BOS_GUN_UTC = 1;
 setInterval(() => {
