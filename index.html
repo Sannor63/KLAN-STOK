@@ -202,6 +202,176 @@ function initApp() {
 function updateBadges() {
   [["binek", "p_binek"], ["pet", "p_pet"], ["yetenek", "p_yetenek"]].forEach(([k, pk]) => {
     const el = document.getElementById("b_" + k);
+    const on = state.cfg["a_" + k] == 1;
+    el.textContent = on ? ("+" + state.cfg[pk] + "p") : "Pasif";
+    el.className = "badge " + (on ? "badge-on" : "badge-off");
+  });
+  const cel = document.getElementById("b_cekic");
+  const con = state.cfg.a_cekic == 1;
+  cel.textContent = con ? "Aktif" : "Pasif";
+  cel.className = "badge " + (con ? "badge-on" : "badge-off");
+}
+
+function calcMyScore() {
+  const b = Number(document.getElementById("in_binek").value) || 0;
+  const p = Number(document.getElementById("in_pet").value) || 0;
+  const y = Number(document.getElementById("in_yetenek").value) || 0;
+  const c = Number(document.getElementById("in_cekic").value) || 0;
+  const cEst = c * 3;
+  let total = 0;
+  if (state.cfg.a_binek == 1) total += b * state.cfg.p_binek;
+  if (state.cfg.a_pet == 1) total += p * state.cfg.p_pet;
+  if (state.cfg.a_yetenek == 1) total += y * state.cfg.p_yetenek;
+  if (state.cfg.a_cekic == 1) total += cEst;
+
+  document.getElementById("myScore").textContent = total.toLocaleString("tr-TR");
+  document.getElementById("myHammerEst").textContent = "Çekiç Tahmini: " + cEst.toLocaleString("tr-TR") + "p";
+}
+
+async function saveMyStock() {
+  const msg = document.getElementById("stockMsg");
+  msg.textContent = "Kaydediliyor...";
+  const payload = {
+    action: "saveStock", nick: state.user.nick, pin: state.pin,
+    binek: document.getElementById("in_binek").value,
+    pet: document.getElementById("in_pet").value,
+    yetenek: document.getElementById("in_yetenek").value,
+    cekic: document.getElementById("in_cekic").value,
+    iksir: document.getElementById("in_iksir").value
+  };
+  const r = await api(payload);
+  msg.textContent = r.msg || "";
+  if (r.ok && r.allUsers && r.allUsers.length) { state.allUsers = r.allUsers; renderAdmin(); }
+}
+
+function loadAdminInputs() {
+  ["p_binek", "p_pet", "p_yetenek", "ttl_saat"].forEach(k => document.getElementById(k).value = state.cfg[k]);
+  ["a_binek", "a_pet", "a_yetenek", "a_cekic"].forEach(k => document.getElementById(k).checked = state.cfg[k] == 1);
+  renderAdmin();
+}
+
+function calcUserScore(u, cfg) {
+  let s = 0;
+  if (cfg.a_binek) s += u.binek * cfg.p_binek;
+  if (cfg.a_pet) s += u.pet * cfg.p_pet;
+  if (cfg.a_yetenek) s += u.yetenek * cfg.p_yetenek;
+  if (cfg.a_cekic) s += u.cekic * 3;
+  return s;
+}
+
+function renderAdmin() {
+  const liveCfg = {
+    p_binek: Number(document.getElementById("p_binek").value) || 0,
+    p_pet: Number(document.getElementById("p_pet").value) || 0,
+    p_yetenek: Number(document.getElementById("p_yetenek").value) || 0,
+    a_binek: document.getElementById("a_binek").checked ? 1 : 0,
+    a_pet: document.getElementById("a_pet").checked ? 1 : 0,
+    a_yetenek: document.getElementById("a_yetenek").checked ? 1 : 0,
+    a_cekic: document.getElementById("a_cekic").checked ? 1 : 0
+  };
+
+  let totScore = 0, tB = 0, tP = 0, tY = 0, tC = 0, tI = 0;
+  const sorted = [...state.allUsers].sort((a, b) => {
+    if (a.durum !== b.durum) return a.durum === "bekliyor" ? -1 : 1;
+    return calcUserScore(b, liveCfg) - calcUserScore(a, liveCfg);
+  });
+
+  const tbody = document.getElementById("userTable");
+  tbody.innerHTML = "";
+
+  sorted.forEach(u => {
+    const sc = calcUserScore(u, liveCfg);
+    if (u.durum === "aktif") {
+      totScore += sc; tB += u.binek; tP += u.pet; tY += u.yetenek; tC += u.cekic; tI += u.iksir;
+    }
+
+    const tr = document.createElement("tr");
+    const cells = [
+      u.nick + (u.rol === "admin" ? " ⭐" : ""),
+      sc.toLocaleString("tr-TR"),
+      u.binek,
+      u.pet,
+      u.yetenek,
+      u.cekic + " (" + (u.cekic * 3) + "p)",
+      u.iksir
+    ];
+
+    cells.forEach((val, idx) => {
+      const td = document.createElement("td");
+      td.textContent = val;
+      if (idx === 0) td.style.fontWeight = "700";
+      if (idx === 1) { td.style.color = "#16a34a"; td.style.fontWeight = "700"; }
+      tr.appendChild(td);
+    });
+
+    const tdAction = document.createElement("td");
+    if (u.durum === "bekliyor") {
+      tdAction.appendChild(makeBtn("Onayla", "btn-green", () => mUser(u.nick, "approve")));
+      tdAction.appendChild(document.createTextNode(" "));
+      tdAction.appendChild(makeBtn("Red", "btn-red", () => mUser(u.nick, "kick")));
+    } else if (u.nick !== state.user.nick) {
+      if (u.rol === "admin") {
+        tdAction.appendChild(makeBtn("Yetki Al", "btn-ghost", () => mUser(u.nick, "removeAdmin")));
+      } else {
+        tdAction.appendChild(makeBtn("Yetki Ver", "btn-ghost", () => mUser(u.nick, "makeAdmin")));
+      }
+      tdAction.appendChild(document.createTextNode(" "));
+      tdAction.appendChild(makeBtn("Çıkar", "btn-red", () => mUser(u.nick, "kick")));
+    }
+    tr.appendChild(tdAction);
+    tbody.appendChild(tr);
+  });
+
+  document.getElementById("clanSummary").textContent =
+    "Klan Puanı: " + totScore.toLocaleString("tr-TR") +
+    "  |  Binek: " + tB + " | Pet: " + tP + " | Yetenek: " + tY + " | Çekiç: " + tC + " (~" + (tC * 3) + "p) | İksir: " + tI;
+}
+
+function makeBtn(label, cls, fn) {
+  const b = document.createElement("button");
+  b.textContent = label;
+  b.className = cls;
+  b.style.padding = "2px 6px";
+  b.style.fontSize = "10px";
+  b.onclick = fn;
+  return b;
+}
+
+async function saveAdminCfg() {
+  const newCfg = {
+    p_binek: document.getElementById("p_binek").value,
+    p_pet: document.getElementById("p_pet").value,
+    p_yetenek: document.getElementById("p_yetenek").value,
+    a_binek: document.getElementById("a_binek").checked ? 1 : 0,
+    a_pet: document.getElementById("a_pet").checked ? 1 : 0,
+    a_yetenek: document.getElementById("a_yetenek").checked ? 1 : 0,
+    a_cekic: document.getElementById("a_cekic").checked ? 1 : 0,
+    ttl_saat: document.getElementById("ttl_saat").value
+  };
+  const r = await api({ action: "saveConfig", nick: state.user.nick, pin: state.pin, config: newCfg });
+  if (r.ok) { state.cfg = r.config; updateBadges(); calcMyScore(); renderAdmin(); alert("Ayarlar kaydedildi."); }
+}
+
+async function resetStocks() {
+  if (!confirm("Tüm klan üyelerinin stokları sıfırlansın mı?")) return;
+  const r = await api({ action: "resetAll", nick: state.user.nick, pin: state.pin });
+  if (r.ok) { state.allUsers = r.allUsers; renderAdmin(); alert("Tüm stoklar sıfırlandı."); }
+}
+
+async function mUser(targetNick, subAction) {
+  if (subAction === "kick" && !confirm(targetNick + " klandan çıkarılsın mı?")) return;
+  const r = await api({ action: "manageUser", nick: state.user.nick, pin: state.pin, targetNick, subAction });
+  if (r.ok) { state.allUsers = r.allUsers; renderAdmin(); }
+}
+
+function switchTab(t) {
+  document.getElementById("stockView").classList.toggle("hidden", t !== "stock");
+  document.getElementById("adminView").classList.toggle("hidden", t !== "admin");
+  document.getElementById("tabStock").classList.toggle("active", t === "stock");
+  document.getElementById("tabAdmin").classList.toggle("active", t === "admin");
+}
+
+function logout() { location.reload(); }
 </script>
 </body>
 </html>
