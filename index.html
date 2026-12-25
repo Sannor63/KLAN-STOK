@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Klan Stok Takip</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  html, body { height: 100%; overflow: hidden; background: #f8fafc; color: #1e293b; }
+  .app { height: 100dvh; max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; padding: 10px; gap: 8px; }
+  .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; box-shadow: 0 1px 2px rgba(0,0,0,0.03); }
+  .header { display: flex; justify-content: space-between; align-items: center; }
+  .header h1 { font-size: 15px; font-weight: 700; color: #0f172a; }
+  .tabs { display: flex; gap: 6px; }
+  button { cursor: pointer; border: none; border-radius: 6px; padding: 6px 10px; font-size: 12px; font-weight: 600; transition: 0.15s; }
+  .btn-primary { background: #0f172a; color: #fff; }
+  .btn-green { background: #16a34a; color: #fff; }
+  .btn-red { background: #dc2626; color: #fff; }
+  .btn-ghost { background: #f1f5f9; color: #334155; }
+  .btn-ghost.active { background: #0f172a; color: #fff; }
+  input[type="text"], input[type="password"], input[type="number"] {
+    width: 100%; padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; background: #fff;
+  }
+  .hidden { display: none !important; }
+  /* Login */
+  #loginView { margin: auto; width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 10px; }
+  /* Stok Grid */
+  .grid-inputs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  @media(min-width: 640px) { .grid-inputs { grid-template-columns: repeat(5, 1fr); } }
+  .field { display: flex; flex-direction: column; gap: 3px; font-size: 11px; color: #475569; }
+  .badge { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: 700; }
+  .badge-on { background: #dcfce7; color: #15803d; }
+  .badge-off { background: #f1f5f9; color: #64748b; }
+  .score-bar { display: flex; justify-content: space-between; align-items: center; background: #f1f5f9; padding: 8px 10px; border-radius: 8px; font-size: 13px; }
+  /* Admin */
+  #adminView { flex: 1; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+  .admin-cfg { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; font-size: 11px; }
+  @media(min-width: 640px) { .admin-cfg { grid-template-columns: repeat(5, 1fr); } }
+  .chk-box { display: flex; align-items: center; gap: 4px; background: #f8fafc; padding: 4px 6px; border-radius: 6px; border: 1px solid #e2e8f0; }
+  .chk-box input[type="checkbox"] { accent-color: #16a34a; width: 15px; height: 15px; }
+  .summary-strip { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 11px; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 6px 10px; border-radius: 8px; color: #166534; font-weight: 600; }
+  .table-wrap { flex: 1; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; }
+  table { width: 100%; border-collapse: collapse; font-size: 11px; text-align: left; }
+  th, td { padding: 5px 6px; border-bottom: 1px solid #f1f5f9; white-space: nowrap; }
+  th { background: #f8fafc; position: sticky; top: 0; color: #475569; }
+  .msg { font-size: 11px; color: #0284c7; text-align: center; min-height: 14px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header card">
+    <h1 id="topTitle">Klan Stok Sistemi</h1>
+    <div id="navTabs" class="tabs hidden">
+      <button id="tabStock" class="btn-ghost active" onclick="switchTab('stock')">Stoğum</button>
+      <button id="tabAdmin" class="btn-ghost hidden" onclick="switchTab('admin')">Yönetici</button>
+      <button class="btn-ghost" onclick="logout()">Çıkış</button>
+    </div>
+  </div>
+
+  <!-- GİRİŞ / KAYIT -->
+  <div id="loginView" class="card">
+    <div style="font-weight:700; font-size:14px;">Üye Girişi / Kayıt</div>
+    <input type="text" id="lNick" placeholder="Oyun Nicki">
+    <input type="password" id="lPin" maxlength="4" inputmode="numeric" placeholder="4 Haneli PIN">
+    <div style="display:flex; gap:6px;">
+      <button class="btn-primary" style="flex:1;" onclick="auth('login')">Giriş Yap</button>
+      <button class="btn-ghost" style="flex:1;" onclick="auth('register')">Kayıt Talebi</button>
+    </div>
+    <div id="loginMsg" class="msg"></div>
+  </div>
+
+  <!-- ÜYE STOK EKRANI -->
+  <div id="stockView" class="card hidden" style="display:flex; flex-direction:column; gap:10px;">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <span style="font-size:12px; font-weight:600;" id="welcomeTxt"></span>
+      <span style="font-size:11px; color:#64748b;" id="ttlInfo"></span>
+    </div>
+
+    <div class="grid-inputs">
+      <div class="field">
+        <label>Binek <span id="b_binek" class="badge"></span></label>
+        <input type="number" id="in_binek" min="0" oninput="calcMyScore()">
+      </div>
+      <div class="field">
+        <label>Pet/Yumurta <span id="b_pet" class="badge"></span></label>
+        <input type="number" id="in_pet" min="0" oninput="calcMyScore()">
+      </div>
+      <div class="field">
+        <label>Yetenek <span id="b_yetenek" class="badge"></span></label>
+        <input type="number" id="in_yetenek" min="0" oninput="calcMyScore()">
+      </div>
+      <div class="field">
+        <label>Çekiç (Ort. ×3p) <span id="b_cekic" class="badge"></span></label>
+        <input type="number" id="in_cekic" min="0" oninput="calcMyScore()">
+      </div>
+      <div class="field">
+        <label>Teknoloji İksiri <span class="badge badge-off">Stok</span></label>
+        <input type="number" id="in_iksir" min="0" oninput="calcMyScore()">
+      </div>
+    </div>
+
+    <div class="score-bar">
+      <span>Bugünkü Aktif Puanın: <strong id="myScore" style="color:#16a34a;">0</strong></span>
+      <span style="font-size:11px; color:#64748b;" id="myHammerEst">Çekiç Tahmini: 0p</span>
+    </div>
+
+    <button class="btn-green" onclick="saveMyStock()">Stokları Kaydet</button>
+    <div id="stockMsg" class="msg"></div>
+  </div>
+
+  <!-- YÖNETİCİ PANELİ -->
+  <div id="adminView" class="hidden">
+    <div class="card" style="display:flex; flex-direction:column; gap:6px;">
+      <div class="admin-cfg">
+        <div class="chk-box">
+          <input type="checkbox" id="a_binek" onchange="renderAdmin()">
+          <div style="flex:1;"><div>Binek Puan</div><input type="number" id="p_binek" style="padding:3px 5px; font-size:11px;"></div>
+        </div>
+        <div class="chk-box">
+          <input type="checkbox" id="a_pet" onchange="renderAdmin()">
+          <div style="flex:1;"><div>Pet Puan</div><input type="number" id="p_pet" style="padding:3px 5px; font-size:11px;"></div>
+        </div>
+        <div class="chk-box">
+          <input type="checkbox" id="a_yetenek" onchange="renderAdmin()">
+          <div style="flex:1;"><div>Yetenek Puan</div><input type="number" id="p_yetenek" style="padding:3px 5px; font-size:11px;"></div>
+        </div>
+        <div class="chk-box">
+          <input type="checkbox" id="a_cekic" onchange="renderAdmin()">
+          <div style="flex:1;"><div>Çekiç (×3p)</div><div style="font-size:10px; color:#64748b;">Tahmini Katkı</div></div>
+        </div>
+        <div class="chk-box">
+          <div style="flex:1;"><div>Oto-Sil (Saat)</div><input type="number" id="ttl_saat" style="padding:3px 5px; font-size:11px;"></div>
+        </div>
+      </div>
+      <div style="display:flex; gap:6px; justify-content:flex-end;">
+        <button class="btn-primary" onclick="saveAdminCfg()">Ayarları Uygula</button>
+        <button class="btn-red" onclick="resetStocks()">Tüm Stokları Sıfırla</button>
+      </div>
+    </div>
+
+    <div class="summary-strip" id="clanSummary"></div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Üye</th>
+            <th>Puan</th>
+            <th>Binek</th>
+            <th>Pet</th>
+            <th>Yetenek</th>
+            <th>Çekiç</th>
+            <th>İksir</th>
+            <th>İşlem</th>
+          </tr>
+        </thead>
+        <tbody id="userTable"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbxJVa3iq7ctq25X-amgPWinDIN1irH8nl5H864qg7RK-xCEOksfiBRTGuHprQ662DST/exec";
+let state = { user: null, pin: "", cfg: {}, allUsers: [] };
+
+async function api(payload) {
+  const res = await fetch(API_URL, { method: "POST", body: JSON.stringify(payload) });
+  return await res.json();
+}
+
+async function auth(action) {
+  const nick = document.getElementById("lNick").value.trim();
+  const pin = document.getElementById("lPin").value.trim();
+  const msg = document.getElementById("loginMsg");
+  msg.textContent = "İşleniyor...";
+  const r = await api({ action, nick, pin });
+  msg.textContent = r.msg || "";
+  if (r.ok && action === "login") {
+    state.user = r.user; state.pin = pin; state.cfg = r.config; state.allUsers = r.allUsers || [];
+    initApp();
+  }
+}
+
+function initApp() {
+  document.getElementById("loginView").classList.add("hidden");
+  document.getElementById("navTabs").classList.remove("hidden");
+  document.getElementById("stockView").classList.remove("hidden");
+  if (state.user.rol === "admin") document.getElementById("tabAdmin").classList.remove("hidden");
+
+  document.getElementById("welcomeTxt").textContent = "Üye: " + state.user.nick;
+  document.getElementById("ttlInfo").textContent = "Oto-silme: " + state.cfg.ttl_saat + " saat";
+
+  ["binek", "pet", "yetenek", "cekic", "iksir"].forEach(k => {
+    document.getElementById("in_" + k).value = state.user[k] || 0;
+  });
+
+  updateBadges();
+  calcMyScore();
+  if (state.user.rol === "admin") loadAdminInputs();
+}
+
+function updateBadges() {
+  [["binek", "p_binek"], ["pet", "p_pet"], ["yetenek", "p_yetenek"]].forEach(([k, pk]) => {
+    const el = document.getElementById("b_" + k);
