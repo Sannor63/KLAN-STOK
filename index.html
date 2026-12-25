@@ -201,15 +201,14 @@ async function auth(action, autoNick, autoPin) {
   }
 }
 
-window.addEventListener("DOMContentLoaded", () => {
-  const saved = localStorage.getItem("klan_auth");
-  if (saved) {
-    const { nick, pin } = JSON.parse(saved);
-    document.getElementById("lNick").value = nick;
-    document.getElementById("lPin").value = pin;
-    auth("login", nick, pin);
-  }
-});
+const savedAuth = localStorage.getItem("klan_auth");
+if (savedAuth) {
+  const { nick, pin } = JSON.parse(savedAuth);
+  document.getElementById("lNick").value = nick;
+  document.getElementById("lPin").value = pin;
+  auth("login", nick, pin);
+}
+
 
 
 function initApp() {
